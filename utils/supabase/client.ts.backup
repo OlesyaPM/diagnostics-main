@@ -1,0 +1,42 @@
+import { createClient as createSupabaseClient } from "@supabase/supabase-js"
+
+// Создаем синглтон для клиента Supabase
+let supabaseClient: ReturnType<typeof createSupabaseClient> | null = null
+
+export function createClient() {
+  if (supabaseClient) {
+    return supabaseClient
+  }
+
+  // Получаем значения из переменных окружения
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
+  const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+
+  if (!supabaseUrl || !supabaseAnonKey) {
+    console.error("[Client] Отсутствуют переменные окружения для Supabase")
+    throw new Error("Отсутствуют переменные окружения для Supabase")
+  }
+
+  console.log("[Client] Используем переменные окружения для Supabase")
+  console.log("[Client] NEXT_PUBLIC_SUPABASE_URL:", supabaseUrl)
+  console.log(
+    "[Client] NEXT_PUBLIC_SUPABASE_ANON_KEY (первые 10 символов):",
+    supabaseAnonKey.substring(0, 10) + "...",
+  )
+
+  try {
+    supabaseClient = createSupabaseClient(supabaseUrl, supabaseAnonKey, {
+      auth: {
+        persistSession: true,
+        autoRefreshToken: true,
+        detectSessionInUrl: true,
+      },
+    })
+    console.log("[Client] Клиент Supabase создан успешно")
+  } catch (error) {
+    console.error("[Client] Ошибка при создании клиента Supabase:", error)
+    throw error
+  }
+
+  return supabaseClient
+}

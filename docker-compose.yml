@@ -1,0 +1,40 @@
+version: '3.8'
+
+services:
+  app:
+    build:
+      no_cache: true
+      context: .
+      dockerfile: Dockerfile
+      args:
+        # Серверные переменные
+        - SUPABASE_URL=${SUPABASE_URL}
+        - SUPABASE_ANON_KEY=${SUPABASE_ANON_KEY}
+        - DADATA_API_KEY=${DADATA_API_KEY}
+        - SUPABASE_SERVICE_ROLE_KEY=${SUPABASE_SERVICE_ROLE_KEY}
+        - USER_FIXED_PASSWORD=${USER_FIXED_PASSWORD}
+        - AUTH_SERVICE_URL=${AUTH_SERVICE_URL}
+        
+        # Только необходимые клиентские PUBLIC_ переменные
+        - NEXT_PUBLIC_YANDEX_METRIKA_ID=${NEXT_PUBLIC_YANDEX_METRIKA_ID}
+        - NEXT_PUBLIC_APP_URL=${NEXT_PUBLIC_APP_URL}
+    restart: always
+    expose:
+      - 3000
+    environment:
+      # Серверные переменные
+      - SUPABASE_URL=${SUPABASE_URL}
+      - SUPABASE_ANON_KEY=${SUPABASE_ANON_KEY}
+      - DADATA_API_KEY=${DADATA_API_KEY}
+      - SUPABASE_SERVICE_ROLE_KEY=${SUPABASE_SERVICE_ROLE_KEY}
+      - USER_FIXED_PASSWORD=${USER_FIXED_PASSWORD}
+      - AUTH_SERVICE_URL=${AUTH_SERVICE_URL}
+      
+      # Только необходимые клиентские PUBLIC_ переменные
+      - NEXT_PUBLIC_YANDEX_METRIKA_ID=${NEXT_PUBLIC_YANDEX_METRIKA_ID}
+      - NEXT_PUBLIC_APP_URL=${NEXT_PUBLIC_APP_URL}
+    volumes:
+      - app-data:/app/.next/cache
+
+volumes:
+  app-data:
